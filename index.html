@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10110d"><title>CLEAN UP</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#10110d;--panel:#1b1d17;--panel2:#24271f;--yellow:#d7ff35;--muted:#9da18f;--white:#f5f6ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,system-ui,-apple-system,Arial,sans-serif;padding-bottom:84px}
+header{padding:22px 18px 14px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:23px;font-weight:950;letter-spacing:1.5px}.logo span{color:var(--yellow)}
+.balance{background:var(--panel);border:1px solid #363a2b;border-radius:14px;padding:10px 13px;font-weight:800;color:var(--yellow)}
+main{padding:0 16px}.hero{background:linear-gradient(135deg,#292e1c,#171912);border:1px solid #42482c;border-radius:20px;padding:20px;margin:8px 0 18px}
+.eyebrow{color:var(--yellow);font-size:11px;font-weight:900;letter-spacing:2px}.hero h1{font-size:28px;line-height:1.05;margin:9px 0}.hero p{color:#c0c4b3;font-size:13px;margin:0 0 16px}
+button{border:0;cursor:pointer;font-weight:850;border-radius:12px;padding:12px 15px;background:var(--yellow);color:#15170f}
+button:disabled{opacity:.4;cursor:not-allowed}.section-title{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 12px}.section-title h2{font-size:18px;margin:0}.section-title small{color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.card{background:var(--panel);border:1px solid #303328;border-radius:17px;padding:14px;min-width:0}
+.case-art{height:95px;border-radius:13px;background:radial-gradient(circle at 50% 35%,#59652b,#252a19 60%,#171912);display:grid;place-items:center;font-size:42px;margin-bottom:11px}
+.card h3{font-size:14px;margin:0 0 5px}.sub{font-size:11px;color:var(--muted);margin-bottom:11px}
+.price{color:var(--yellow);font-size:13px;font-weight:900}.wide{width:100%;margin-top:10px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#171912;border-top:1px solid #303328;display:grid;grid-template-columns:repeat(5,1fr);padding:9px 5px calc(9px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:transparent;color:#aeb29f;padding:7px 2px;font-size:10px;border-radius:10px}nav button.active{color:var(--yellow);background:#292e1c}nav b{display:block;font-size:19px;margin-bottom:3px}
+.page{display:none}.page.active{display:block}
+.panel{background:var(--panel);border:1px solid #303328;border-radius:17px;padding:16px;margin:12px 0}
+.muted{color:var(--muted);font-size:12px;line-height:1.5}.skin{display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--panel2);border-radius:12px;margin:8px 0}.skin strong{font-size:13px}.rarity{font-size:10px;color:var(--yellow)}
+.result{font-size:18px;font-weight:900;text-align:center;padding:18px;color:var(--yellow);min-height:55px}
+input{width:100%;background:#10110d;color:white;border:1px solid #444936;border-radius:10px;padding:12px;margin:8px 0}
+.notice{font-size:11px;color:#aeb29f;margin:14px 2px;line-height:1.45}
+</style></head>
+<body>
+<header><div class="logo">CLEAN <span>UP</span></div><div class="balance">🪙 <span id="balance">1000</span></div></header>
+<main>
+<section id="home" class="page active">
+<div class="hero"><div class="eyebrow">ТВОЯ ИГРОВАЯ ЗОНА</div><h1>СОБИРАЙ.<br>УЛУЧШАЙ.<br>ИГРАЙ.</h1><p>Открывай виртуальные кейсы, собирай коллекцию и пробуй игровые режимы.</p><button onclick="showPage('cases')">СМОТРЕТЬ КЕЙСЫ →</button></div>
+<div class="section-title"><h2>Режимы</h2><small>виртуальная игра</small></div>
+<div class="grid">
+<div class="card"><div class="case-art">🎾</div><h3>Ракетка</h3><div class="sub">Аркадный режим</div><button class="wide" onclick="showPage('racket')">Играть</button></div>
+<div class="card"><div class="case-art">⚡</div><h3>Апгрейдер</h3><div class="sub">Улучшай предметы</div><button class="wide" onclick="showPage('upgrade')">Открыть</button></div>
+</div>
+<div class="notice">CLEAN UP — фан-проект. Все монеты и предметы виртуальные, не имеют денежной стоимости и не выводятся.</div>
+</section>
+<section id="cases" class="page">
+<div class="section-title"><h2>📦 Кейсы</h2><small>за виртуальные монеты</small></div>
+<div class="grid" id="caseGrid"></div><div class="panel"><div class="muted">Предмет выбирается случайно из списка кейса. Вероятности указаны в описании каждого кейса. Покупка кейсов не связана с реальными деньгами.</div></div>
+</section>
+<section id="inventory" class="page">
+<div class="section-title"><h2>🎒 Инвентарь</h2><small id="invCount">0 предметов</small></div><div id="inventoryList" class="panel"><div class="muted">Пока пусто. Открой первый кейс!</div></div>
+</section>
+<section id="upgrade" class="page">
+<div class="section-title"><h2>⚡ Апгрейдер</h2></div>
+<div class="panel"><p class="muted">Выбери предмет из инвентаря. Успех добавит виртуальный предмет более высокого уровня; при неудаче предмет останется у тебя.</p>
+<label class="muted">Предмет</label><select id="upgradeSelect" style="width:100%;padding:12px;background:#10110d;color:white;border:1px solid #444936;border-radius:10px"></select>
+<label class="muted">Цель апгрейда</label><select id="targetSelect" style="width:100%;padding:12px;background:#10110d;color:white;border:1px solid #444936;border-radius:10px"><option value="Rare">Rare — шанс 60%</option><option value="Epic">Epic — шанс 35%</option><option value="Legendary">Legendary — шанс 15%</option></select>
+<button class="wide" onclick="upgrade()">УЛУЧШИТЬ БЕСПЛАТНО</button><div id="upgradeResult" class="result"></div></div>
+</section>
+<section id="racket" class="page">
+<div class="section-title"><h2>🎾 Ракетка</h2><small>аркадная мини-игра</small></div>
+<div class="panel"><div class="case-art" style="height:130px;font-size:54px">🎾</div><p class="muted">Нажимай кнопку, чтобы отбивать мяч и набирать очки. Здесь нет ставок и потери монет.</p><div class="result" id="racketScore">Очки: 0</div><button class="wide" onclick="hitBall()">ОТБИТЬ МЯЧ</button><button class="wide" style="background:#34392a;color:white" onclick="resetRacket()">Сбросить</button></div>
+</section>
+<section id="profile" class="page">
+<div class="section-title"><h2>👤 Профиль</h2></div><div class="panel"><h2 id="userName">Игрок CLEAN UP</h2><p class="muted">Коллекционер виртуальных предметов</p><div class="skin"><strong>Баланс</strong><b class="price" id="profileBalance">1000 🪙</b></div><div class="skin"><strong>Предметов</strong><b id="profileItems">0</b></div><button class="wide" onclick="dailyBonus()">🎁 Получить ежедневный бонус (+100)</button><div class="muted" id="bonusMsg"></div></div>
+</section>
+</main>
+<nav>
+<button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b>Главная</button>
+<button data-page="cases" onclick="showPage('cases')"><b>▣</b>Кейсы</button>
+<button data-page="inventory" onclick="showPage('inventory')"><b>▤</b>Инвентарь</button>
+<button data-page="upgrade" onclick="showPage('upgrade')"><b>⚡</b>Апгрейд</button>
+<button data-page="profile" onclick="showPage('profile')"><b>☻</b>Профиль</button>
+</nav>
+<script>
+const tg=window.Telegram?.WebApp; if(tg){tg.ready();tg.expand(); if(tg.initDataUnsafe?.user?.first_name) document.getElementById('userName').textContent=tg.initDataUnsafe.user.first_name;}
+const catalog=[
+{name:'MP9 | Зеленый лист',rarity:'Rare',icon:'🔫'},
+{name:'AWP | Пиксельный камуфляж',rarity:'Rare',icon:'🎯'},
+{name:'AK-47 | Неоновый гонщик',rarity:'Epic',icon:'🔫'},
+{name:'USP-S | Темная вода',rarity:'Epic',icon:'🔫'},
+{name:'Нож | Северное сияние',rarity:'Legendary',icon:'🔪'},
+{name:'Перчатки | Тактика',rarity:'Legendary',icon:'🧤'}
+];
+const cases=[
+{name:'Стартовый',cost:100,icon:'📦',items:[0,1,2]},
+{name:'Тактический',cost:250,icon:'🟨',items:[0,1,2,3]},
+{name:'Элитный',cost:500,icon:'💎',items:[1,2,3,4,5]}
+];
+let state=JSON.parse(localStorage.getItem('cu_state')||'null')||{balance:1000,inventory:[],lastBonus:'',score:0};
+function save(){localStorage.setItem('cu_state',JSON.stringify(state));render();}
+function render(){
+document.getElementById('balance').textContent=state.balance;
+document.getElementById('profileBalance').textContent=state.balance+' 🪙';
+document.getElementById('invCount').textContent=state.inventory.length+' предметов';
+document.getElementById('profileItems').textContent=state.inventory.length;
+document.getElementById('inventoryList').innerHTML=state.inventory.length?state.inventory.map((x,i)=>`<div class="skin"><div><strong>${x.icon} ${x.name}</strong><div class="rarity">${x.rarity}</div></div><span>#${i+1}</span></div>`).join(''):'<div class="muted">Пока пусто. Открой первый кейс!</div>';
+document.getElementById('upgradeSelect').innerHTML=state.inventory.length?state.inventory.map((x,i)=>`<option value="${i}">${x.name} (${x.rarity})</option>`).join(''):'<option value="">Сначала открой кейс</option>';
+}
+function showPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));render();}
+function openCase(i){let c=cases[i];if(state.balance<c.cost){alert('Не хватает виртуальных монет. Получи ежедневный бонус.');return;}state.balance-=c.cost;let ids=c.items;let pick=ids[Math.floor(Math.random()*ids.length)];let item={...catalog[pick]};state.inventory.push(item);save();alert('Выпал предмет: '+item.name+' — '+item.rarity);}
+function upgrade(){let idx=Number(document.getElementById('upgradeSelect').value);if(!state.inventory.length||!Number.isInteger(idx)||!state.inventory[idx]){document.getElementById('upgradeResult').textContent='Нет предметов';return;}let target=document.getElementById('targetSelect').value;let chance={Rare:.6,Epic:.35,Legendary:.15}[target];let won=Math.random()<chance;document.getElementById('upgradeResult').textContent=won?'Успех! Новый предмет добавлен.':'Не получилось. Твой предмет сохранён.';if(won){let options=catalog.filter(x=>x.rarity===target);state.inventory.push({...options[Math.floor(Math.random()*options.length)]});}save();}
+function hitBall(){state.score++;document.getElementById('racketScore').textContent='Очки: '+state.score;}
+function resetRacket(){state.score=0;document.getElementById('racketScore').textContent='Очки: 0';}
+function dailyBonus(){let today=new Date().toDateString();if(state.lastBonus===today){document.getElementById('bonusMsg').textContent='Бонус уже получен сегодня.';return;}state.lastBonus=today;state.balance+=100;save();document.getElementById('bonusMsg').textContent='Готово! +100 виртуальных монет.';}
+document.getElementById('caseGrid').innerHTML=cases.map((c,i)=>`<div class="card"><div class="case-art">${c.icon}</div><h3>${c.name}</h3><div class="sub">Содержит ${c.items.length} предмета</div><div class="price">${c.cost} 🪙</div><button class="wide" onclick="openCase(${i})">Открыть</button></div>`).join('');
+render();
+</script></body></html>
